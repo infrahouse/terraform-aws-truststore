@@ -1,0 +1,32 @@
+# Checkov configuration: the managed Checkov Scan workflow (github-control's checkov.yml) runs
+# `checkov -d . --config-file .checkov.yml`, which fails without this file.
+
+framework:
+  - terraform
+
+skip-path:
+  - test_data
+  - examples
+
+skip-check:
+  # CKV_TF_1: Module sources use version pins from the private registry (registry.infrahouse.com), not commit
+  # hashes. InfraHouse standard: exact version pins, updated by Renovate in individual, reviewed PRs.
+  - CKV_TF_1
+
+  # Skipped by Aleks's decision (2026-12-09, SEC-46 slice 6): the trust store's bucket holds only the CA certificate
+  # bundle the load balancer's trust store reads, a public certificate. The bucket is versioned and blocks all
+  # public access. Moving it to infrahouse/s3-bucket/aws, which the coding standard prefers, is separate work with a
+  # release.
+  # CKV2_AWS_62: S3 event notifications: nothing consumes events about the bundle.
+  - CKV2_AWS_62
+  # CKV_AWS_18: S3 access logging.
+  - CKV_AWS_18
+  # CKV2_AWS_61: an S3 lifecycle configuration: the bucket holds one object, versioned.
+  - CKV2_AWS_61
+  # CKV_AWS_144: S3 cross-region replication: the bundle is rebuilt from the module's input.
+  - CKV_AWS_144
+  # CKV_AWS_145: S3 encryption with a KMS key: the bundle is a public certificate.
+  - CKV_AWS_145
+
+compact: true
+quiet: false
