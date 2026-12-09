@@ -22,9 +22,20 @@ install-hooks:  ## Install repo hooks
 	@chmod +x .git/hooks/pre-commit
 
 
+# make test is what CI runs: a stub, terraform init -backend=false and terraform validate, with no AWS. The
+# integration tests, which create AWS resources, run with make test-clean or make test-keep.
 .PHONY: test
-test:  ## Run tests on the module
+test:  ## Validate the module, no AWS: terraform init -backend=false, validate (the tests: make test-clean)
+	terraform init -backend=false -input=false
+	terraform validate
+
+.PHONY: test-clean
+test-clean:  ## Run the integration tests and destroy their resources (what make test ran before)
 	pytest -xvvs tests/
+
+.PHONY: test-keep
+test-keep:  ## Run the integration tests and keep their resources
+	pytest -xvvs --keep-after tests/
 
 
 .PHONY: bootstrap
