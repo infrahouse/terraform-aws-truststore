@@ -21,5 +21,5 @@ output "ca-pem-secret-name" {
 
 output "truststore_arn" {
   description = "Trust Store ARN."
-  value = aws_lb_trust_store.ca.arn
+  value       = aws_lb_trust_store.ca.arn
 }
